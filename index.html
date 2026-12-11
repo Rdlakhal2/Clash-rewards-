@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Clash Royale Rewards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #001d36;
+      font-family: 'Luckiest Guy', cursive;
+      color: white;
+      margin: 0; padding: 0;
+      text-align: center;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .container { max-width: 500px; margin: 0 auto; padding: 20px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; }
+    img.logo { width: 70%; max-width: 280px; margin-top: 20px; filter: drop-shadow(0px 4px 0px #000); }
+    p.tagline { font-size: 1.2rem; margin: 15px 0 25px; text-transform: uppercase; text-shadow: 2px 2px 0 #000; }
+    button.main-btn {
+      background: linear-gradient(to bottom, #ffe259 0%, #ffa700 100%);
+      border: 3px solid #000; color: #fff; padding: 15px 30px;
+      font-size: 1.5rem; border-radius: 12px; cursor: pointer;
+      font-family: inherit; text-transform: uppercase;
+      box-shadow: 0 6px 0 #000, inset 0 2px 0 rgba(255,255,255,0.4);
+      text-shadow: 2px 2px 0 #000; width: 100%; max-width: 320px;
+    }
+    .store-badges { margin: 25px 0; display: flex; gap: 10px; justify-content: center; }
+    .store-badge-img { height: 40px; border-radius: 8px; border: 1px solid #000; }
+    .deco img { width: 250px; margin-top: auto; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 9999; padding: 15px; box-sizing: border-box;
+    }
+    .modal-overlay.active { display: flex; animation: fadeIn 0.25s ease; }
+
+    .modal-content {
+      background: #ffffff;
+      width: 100%; max-width: 420px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+      font-family: 'Inter', sans-serif;
+      color: #1a1a2e;
+    }
+
+    /* Branded top bar */
+    .modal-topbar {
+      background: linear-gradient(135deg, #1a3a6b 0%, #0f2149 100%);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-topbar-left {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .modal-brand-logo {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #ffcc00, #ffa700);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-brand-logo svg { width: 18px; height: 18px; }
+    .modal-brand-name {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+    .modal-brand-name span { color: #ffcc00; }
+    .modal-verified-badge {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.85);
+      font-weight: 600;
+    }
+    .verified-dot { width: 6px; height: 6px; background: #00d084; border-radius: 50%; }
+
+    /* Alert banner */
+    .modal-alert {
+      background: #fff8e6;
+      border-bottom: 1px solid #fde8a0;
+      padding: 11px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-icon {
+      width: 28px; height: 28px; flex-shrink: 0;
+      background: #ffcc00;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .alert-text {
+      font-size: 12px;
+      color: #6b4f00;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: left;
+    }
+    .alert-text strong { color: #3d2c00; }
+
+    /* Steps section */
+    .modal-steps {
+      padding: 18px 20px 10px;
+      background: #f8f9fb;
+      border-bottom: 1px solid #eaecf0;
+    }
+    .steps-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .steps-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+    }
+    .step-circle {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .step-circle.done { background: #00d084; color: #fff; }
+    .step-circle.active { background: #1a3a6b; color: #fff; box-shadow: 0 0 0 3px rgba(26,58,107,0.2); }
+    .step-circle.pending { background: #e5e7eb; color: #9ca3af; }
+    .step-label { font-size: 10px; font-weight: 600; color: #6b7280; text-align: center; }
+    .step-label.active-label { color: #1a3a6b; font-weight: 700; }
+    .step-connector { height: 2px; flex: 1; background: #e5e7eb; margin-bottom: 22px; }
+    .step-connector.done { background: #00d084; }
+
+    /* Offer cards */
+    .modal-body { padding: 16px 20px; background: #fff; }
+    .offer-section-title {
+      font-size: 13px; font-weight: 700; color: #374151;
+      margin-bottom: 12px; text-align: left;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .offer-section-title::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: #e5e7eb;
+    }
+
+    .offer-card {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      background: #f8f9fb;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #1a1a2e;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .offer-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(to bottom, #1a3a6b, #2d63b8);
+      border-radius: 0 2px 2px 0;
+    }
+    .offer-card:hover {
+      border-color: #1a3a6b;
+      background: #f0f4ff;
+      transform: translateX(2px);
+      box-shadow: 0 4px 16px rgba(26,58,107,0.12);
+    }
+    .offer-card-body { flex: 1; padding-left: 10px; text-align: left; }
+    .offer-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 3px;
+    }
+    .offer-meta {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .offer-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tag-free { background: #d1fae5; color: #065f46; }
+    .tag-fast { background: #dbeafe; color: #1e40af; }
+    .offer-sub { font-size: 11px; color: #9ca3af; font-weight: 500; }
+
+    .offer-cta {
+      background: linear-gradient(135deg, #1a3a6b, #2d63b8);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 8px;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+      box-shadow: 0 3px 10px rgba(26,58,107,0.3);
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Modal footer */
+    .modal-footer {
+      padding: 13px 20px;
+      background: #f8f9fb;
+      border-top: 1px solid #eaecf0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-security {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .footer-security svg { width: 14px; height: 14px; color: #6b7280; }
+    .footer-security span { font-size: 11px; color: #9ca3af; font-weight: 600; }
+    .footer-powered {
+      font-size: 10px; color: #c4c9d4; font-weight: 600;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Close button */
+    .close-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.7);
+      width: 30px; height: 30px;
+      border-radius: 6px; cursor: pointer;
+      font-size: 13px; display: flex; align-items: center; justify-content: center;
+      font-family: sans-serif; transition: all 0.2s;
+    }
+    .close-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+    /* Success */
+    .success-msg { padding: 36px 24px; text-align: center; background: #fff; }
+    .success-circle {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, #00d084, #00a86b);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 16px;
+      box-shadow: 0 8px 24px rgba(0,208,132,0.35);
+    }
+    .success-msg h3 { color: #065f46; font-size: 20px; margin: 0 0 8px; font-family: 'Inter', sans-serif; font-weight: 800; }
+    .success-msg p { font-family: 'Inter', sans-serif; font-size: 13px; color: #6b7280; margin: 0; line-height: 1.6; }
+
+    .loading-text { font-family: 'Inter', sans-serif; font-size: 13px; color: #9ca3af; text-align: center; padding: 28px 0; margin: 0; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    footer { padding: 15px; font-size: 11px; opacity: 0.35; font-family: sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="https://logos-world.net/wp-content/uploads/2023/05/Clash-Royale-Logo.png" alt="Clash Royale Logo" class="logo">
+    <p class="tagline">Epic Rewards Await!</p>
+    <button id="openOffers" class="main-btn">Open Clash Royale</button>
+    <div class="store-badges">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" class="store-badge-img">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" class="store-badge-img">
+    </div>
+    <div class="deco">
+      <img src="https://i.ibb.co/1YyrpKyn/king.png" alt="King">
+    </div>
+  </div>
+
+  <div id="offerModal" class="modal-overlay">
+    <div class="modal-content">
+
+      <!-- Top branded bar -->
+      <div class="modal-topbar">
+        <div class="modal-topbar-left">
+          <div class="modal-brand-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a3a6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <div class="modal-brand-name">Clash <span>Rewards</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="modal-verified-badge"><span class="verified-dot"></span> Verified</div>
+          <button class="close-btn" id="closeOffers">✕</button>
+        </div>
+      </div>
+
+      <!-- Alert banner -->
+      <div class="modal-alert">
+        <div class="alert-icon">⚠</div>
+        <div class="alert-text"><strong>Action Required</strong> — Complete 1 offer below to verify your account and receive your chest reward.</div>
+      </div>
+
+      <!-- Progress steps -->
+      <div class="modal-steps">
+        <div class="steps-label">Verification Progress</div>
+        <div class="steps-row">
+          <div class="step-item">
+            <div class="step-circle done">✓</div>
+            <div class="step-label">Account</div>
+          </div>
+          <div class="step-connector done"></div>
+          <div class="step-item">
+            <div class="step-circle done">✓</div>
+            <div class="step-label">Identity</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item">
+            <div class="step-circle active">3</div>
+            <div class="step-label active-label">Verify</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item">
+            <div class="step-circle pending">4</div>
+            <div class="step-label">Reward</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offers -->
+      <div class="modal-body">
+        <div class="offer-section-title">Select one offer to continue</div>
+        <div id="offerList">
+          <p class="loading-text">Loading available offers...</p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <div class="footer-security">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>256-bit SSL Encrypted</span>
+        </div>
+        <div class="footer-powered">Powered by RewardBridge™</div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>© 2026 Supercell Landers</footer>
+
+  <script>
+    const modal = document.getElementById('offerModal');
+    const offerList = document.getElementById('offerList');
+    const closeBtn = document.getElementById('closeOffers');
+    const openBtn = document.getElementById('openOffers');
+    const API_URL = "https://d2xohqmdyl2cj3.cloudfront.net/public/offers/feed.php?user_id=584180&api_key=ad55fcf79b3953d539938be8015c3900&s1=&s2=";
+
+    const TAGS = [
+      ['FREE', 'tag-free'],
+      ['FAST', 'tag-fast'],
+      ['FREE', 'tag-free'],
+    ];
+
+    function onLead(campaign_id, campaign_name) {
+      offerList.innerHTML = `
+        <div class="success-msg">
+          <div class="success-circle">✓</div>
+          <h3>Verification Complete!</h3>
+          <p>Your reward has been approved.<br>Chest arriving in 2–5 minutes.</p>
+        </div>`;
+    }
+
+    async function fetchOffers() {
+      try {
+        const response = await fetch(API_URL);
+        const data = await response.json();
+        if (data && data.length > 0) {
+          offerList.innerHTML = data.slice(0, 3).map((offer, i) => {
+            const [tagText, tagClass] = TAGS[i % TAGS.length];
+            return `
+            <a href="${offer.url}" target="_blank" class="offer-card">
+              <div class="offer-card-body">
+                <span class="offer-title">${offer.anchor}</span>
+                <div class="offer-meta">
+                  <span class="offer-tag ${tagClass}">${tagText}</span>
+                  <span class="offer-sub">${offer.conversion}</span>
+                </div>
+              </div>
+              <div class="offer-cta">START →</div>
+            </a>`;
+          }).join('');
+        } else {
+          offerList.innerHTML = '<p class="loading-text">No offers available right now.</p>';
+        }
+      } catch (err) {
+        offerList.innerHTML = '<p class="loading-text">Connection error. Please try again.</p>';
+      }
+    }
+
+    openBtn.addEventListener('click', () => { modal.classList.add('active'); fetchOffers(); });
+    closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+  </script>
+</body>
+</html>
